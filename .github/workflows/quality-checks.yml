@@ -1,0 +1,118 @@
+name: Quality & Manifest Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Keep in step with the ruff-pre-commit rev in the repo's pre-commit config so CI and local hooks agree.
+  RUFF_VERSION: "0.17.6"
+  KUBECONFORM_VERSION: "v0.6.7"
+
+jobs:
+  lint-and-format:
+    name: Ruff Lint & Format
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Check Ruff formatting
+        run: uvx ruff@${{ env.RUFF_VERSION }} format --check .
+
+      - name: Run Ruff linter
+        run: uvx ruff@${{ env.RUFF_VERSION }} check .
+
+  python-syntax:
+    name: Python Syntax Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Byte-compile package and scripts
+        run: python -m compileall -q delta_pulse scripts
+
+  validate-k8s-manifests:
+    name: Validate Kubernetes Manifests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Validate YAML syntax
+        run: |
+          uv run --with pyyaml python -c "
+          import glob, sys, yaml
+
+          files = sorted(glob.glob('k8s/**/*.yaml', recursive=True))
+          if not files:
+              print('No YAML files found under k8s/')
+              sys.exit(1)
+
+          for path in files:
+              with open(path) as f:
+                  list(yaml.safe_load_all(f))
+              print(f'Valid YAML: {path}')
+          "
+
+      - name: Install kubeconform
+        run: |
+          curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | tar -xz kubeconform
+          sudo mv kubeconform /usr/local/bin/
+
+      - name: Validate manifests against Kubernetes schemas
+        # kind-config.yaml is a KinD cluster config, not a Kubernetes resource, so it is skipped.
+        run: kubeconform -strict -summary -ignore-missing-schemas -skip Cluster k8s/
+
+  docker-and-makefile:
+    name: Docker Build, Import Smoke Test & Makefile
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: ShellCheck demo scripts
+        run: shellcheck --severity=warning docs/assets/*.sh
+
+      - name: Lint Dockerfile
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+          failure-threshold: error
+
+      - name: Build image
+        run: docker build -t delta-pulse:ci .
+
+      - name: Import smoke test
+        # Catches broken imports / startup wiring that only show up as a CrashLoopBackOff in the cluster.
+        run: |
+          docker run --rm \
+            -v "$PWD/config.yaml:/tmp/ci-config.yaml:ro" \
+            -e DELTA_PULSE_CONFIG=/tmp/ci-config.yaml \
+            delta-pulse:ci python -c "import delta_pulse.main"
+
+      - name: Makefile dry run
+        run: make -n up deploy create-bucket crash-recovery-test >/dev/null

@@ -1,0 +1,8 @@
+.venv
+.git
+.kubeconfig
+__pycache__
+*.pyc
+k8s
+uv.lock
+.stamps

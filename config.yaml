@@ -1,0 +1,23 @@
+poll_interval_seconds: 3
+discovery_interval_seconds: 10
+max_concurrent_tasks: 2
+
+storage_options:
+  AWS_ENDPOINT_URL: "http://localhost:9000"
+  # Credentials are read from the AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY env vars.
+  AWS_REGION: "us-east-1"
+  AWS_ALLOW_HTTP: "true"
+  AWS_S3_ALLOW_UNSAFE_RENAME: "true"
+
+watch_prefixes:
+  - "s3://lakehouse/"
+
+default_table_policy:
+  small_file_threshold_mb: 16
+  target_file_size_mb: 64
+  min_small_files: 5
+  cooldown_seconds: 10
+
+state:
+  backend: "s3"
+  s3_uri: "s3://lakehouse/_deltapulse_state/"

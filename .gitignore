@@ -1,0 +1,13 @@
+# Generated cluster credentials (contain client cert + key)
+.kubeconfig
+.stamps/
+
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+
+# Local secrets
+.env
+.env.*
