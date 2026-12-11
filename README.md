@@ -2,9 +2,11 @@
 
 **Zero-JVM, Event-Driven Small-File Compaction & Lakehouse Maintenance Control Plane for Kubernetes.**
 
-![Python 3.11+](https://img.shields.io/badge/Python-3.11+-blue.svg)
-![Engine: delta-rs](https://img.shields.io/badge/Engine-delta--rs%20(Rust)-orange.svg)
-![Kubernetes](https://img.shields.io/badge/Deployment-Kubernetes%20%7C%20KinD-326CE5.svg)
+[![Quality & Manifest Checks](https://img.shields.io/github/actions/workflow/status/pavelchowdhury99/delta-pulse/quality-checks.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Quality%20%26%20Manifest%20Checks)](https://github.com/pavelchowdhury99/delta-pulse/actions/workflows/quality-checks.yml)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11+-blue.svg?style=for-the-badge&logo=python&logoColor=white)
+![Engine: delta-rs](https://img.shields.io/badge/Engine-delta--rs%20(Rust)-orange.svg?style=for-the-badge&logo=python&logoColor=white)
+![Kubernetes](https://img.shields.io/badge/Deployment-Kubernetes%20%7C%20KinD-326CE5.svg?style=for-the-badge&logo=python&logoColor=white)
+![Ruff](https://img.shields.io/badge/Code%20Style-Ruff-D7FF64?style=for-the-badge&logo=ruff&logoColor=black)
 <!-- ![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-green.svg) -->
 
 ![Delta-Pulse crash-recovery demo: live logs on top, seed, kill and redeploy below](docs/assets/demo.gif)
