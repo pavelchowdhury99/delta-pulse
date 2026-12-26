@@ -312,3 +312,5 @@ Because `deltalake` (`delta-rs`) natively supports AWS S3, Azure Blob/ADLS Gen2,
 * **Automated Lifecycle Maintenance:** Schedule periodic `VACUUM` / snapshot expiration, orphan file cleanup, and Delta checkpoint generation.
 * **Hybrid Spark Connect Escalation:** Route oversized partitions (`> 2 GB`) or `Z-ORDER BY` workloads to an ephemeral Spark cluster while keeping fast-path bin-packing in Rust.
 * **DuckDB Benchmark Suite:** Add `make benchmark` to automatically measure query scan latency and S3 API call reductions before and after compaction.
+
+<!-- sync check: 2026-12-26 -->
